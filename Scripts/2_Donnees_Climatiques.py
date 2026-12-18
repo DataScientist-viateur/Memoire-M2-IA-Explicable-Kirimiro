@@ -1,13 +1,8 @@
 Étape 02 : indicateurs climatiques (CHIRPS, NASA POWER). Fichier unique, une partie par script d'origine."""
-# ============================================================================
-# PARTIE 1 : Indicateurs climatiques par province, saison et campagne (notebook converti)
-# Fichier d'origine : 02_Donnees_Climatiques/2_indicateurs_climatiques.py
-# ============================================================================
+# Partie 1 : Indicateurs climatiques par province, saison et campagne (notebook converti) [02_Donnees_Climatiques/2_indicateurs_climatiques.py]
 def partie_1_indicateurs_climatiques():
     """Partie 1 : Indicateurs climatiques par province, saison et campagne (notebook converti)."""
     # Fichier généré à partir de final/memoire_github_v3/02_Donnees_Climatiques/2_indicateurs_climatiques.ipynb (cellules de code et commentaires de cellules markdown).
-    #!/usr/bin/env python
-    # coding: utf-8
 
     # # Étape 02 — Indicateurs climatiques par province, saison et campagne
     # 
@@ -91,21 +86,12 @@ def partie_1_indicateurs_climatiques():
             print(m.loc[~ok, ["campagne", "province", "saison", col + "_base", col + "_recalc"]].to_string(index=False))
 
 
-# ============================================================================
-# PARTIE 2 : Version autonome du calcul des indicateurs climat et NDVI (à vérifier, non appelée par les notebooks)
-# Fichier d'origine : 02_Donnees_Climatiques/build_features_02_03_autonome.py
-# ============================================================================
+# Partie 2 : Version autonome du calcul des indicateurs climat et NDVI (à vérifier, non appelée par les notebooks) [02_Donnees_Climatiques/build_features_02_03_autonome.py]
 def partie_2_build_features():
     """Partie 2 : Version autonome du calcul des indicateurs climat et NDVI (à vérifier, non appelée par les notebooks)."""
-    """Étapes 02 (climat) et 03 (spectral) : indicateurs par province, saison et campagne.
-    Fenêtres : A 15 sep - 14 fév, B 15 fév - 14 juin, C 15 juin - 14 sep. Campagne = année de début de la saison A.
-    Climat : pluie = CHIRPS (somme journalière), séquence sèche = plus longue série de jours à pluie < SEUIL_SEC mm
-             (CHIRPS), T2M et RH2M = moyennes journalières NASA POWER.
-    NDVI : composites MOD13Q1 datés dans la fenêtre. ndvi_max = maximum ; ndvi_integre = 16 x somme des composites.
-    """
     import glob, sys, pandas as pd, numpy as np
     A = './donnees_brutes/'
-    SEUIL_SEC = float(sys.argv[1]) if len(sys.argv) > 1 else 1.0
+    SEUIL_SEC = 1.0   # mm : jour sec si pluie < 1 mm (valeur retenue dans le mémoire)
     SAISONS = {'A': ((9, 15), (2, 14)), 'B': ((2, 15), (6, 14)), 'C': ((6, 15), (9, 14))}
 
     def fenetre(campagne, s):
@@ -117,7 +103,7 @@ def partie_2_build_features():
     def charge():
         ch = pd.concat([pd.read_csv(f, parse_dates=['date']) for f in sorted(glob.glob(A + '*CHIRPS_17prov_*.csv'))])
         ch = ch.rename(columns={'nom_standard': 'province', 'mean': 'pluie'})
-        pw = pd.read_csv(A + '6cba7b70-power_climat_16provinces_2000_2024.csv', parse_dates=['date'])
+        pw = pd.read_csv(glob.glob(A + '*power_climat_16provinces_2000_2024.csv')[0], parse_dates=['date'])
         nd = pd.concat([pd.read_csv(f, parse_dates=['date']) for f in sorted(glob.glob(A + '*NDVI_17prov_*.csv'))])
         nd = nd.rename(columns={'nom_standard': 'province', 'mean': 'ndvi'})
         return ch, pw, nd
@@ -141,18 +127,8 @@ def partie_2_build_features():
                                  'ndvi_integre': round(16 * n.ndvi.sum(), 4), 'ndvi_max': round(n.ndvi.max(), 4) if len(n) else np.nan})
         return pd.DataFrame(rows)
 
-    if __name__ == '__main__':
-        ch, pw, nd = charge()
-        provs = sorted(set(pw.province))
-        out = indicateurs(ch, pw, nd, range(2011, 2020), provs)
-        out.to_csv(f'feat_test_{SEUIL_SEC}.csv', index=False)
-        base = pd.read_csv(A.replace('/mnt','/mnt') + 'b954bed4-base_ENAB_campagnes_2011_2019.csv') if False else None
-        print('lignes', len(out))
 
-
-# ============================================================================
-# EXÉCUTION : parties dans l'ordre, à lancer depuis le dossier du fichier
-# ============================================================================
+# Exécution des parties, dans l'ordre
 PARTIES = [
     partie_1_indicateurs_climatiques,
     partie_2_build_features,
