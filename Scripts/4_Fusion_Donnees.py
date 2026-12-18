@@ -1,29 +1,9 @@
-"Étape 04 : fusion des données et contrôle de base_v2.csv. Fichier unique."""
-# ============================================================================
-# PARTIE 1 : Fusion des sources : ENAB, climat, pédologie, NDVI (script autonome)
-# Fichier d'origine : 04_Fusion_Donnees/SCRIPT_FUSION_Donnees_Python.py
-# ============================================================================
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""Étape 04 : fusion des données et contrôle de base_v2.csv. Fichier unique."""
+# Partie 1 : Fusion des sources : ENAB, climat, NDVI (script autonome) [04_Fusion_Donnees/SCRIPT_FUSION_Donnees_Python.py]
 def partie_1_fusion():
-    """Partie 1 : Fusion des sources : ENAB, climat, pédologie, NDVI (script autonome)."""
-    """
-    SCRIPT DE FUSION DE DONNÉES - Projet Mémoire Kirimiro
-    Auteur: Viateur ITANGIVYIZA
-    Date: Octobre 2026
-
-    Ce script fusionne toutes les sources de données (ENAB, Climat, Pédologie, NDVI)
-    en une seule TABLE_MAÎTRE prête pour l'analyse exploratoire et le Machine Learning.
-
-    USAGE:
-      python SCRIPT_FUSION_Donnees_Python.py
-
-    PRÉREQUIS:
-      - Fichiers d'entrée dans le même dossier:
-        * ENAB_Kirimiro_Haricot.csv
-        * ENAB_Kirimiro_Maïs.csv
-        * Climat_Kirimiro_Saisonnier.csv
-        * Donnees_Pedologiques_Kirimiro.csv
-        * NDVI_Kirimiro_Saisonnier.csv (optionnel)
-    """
+    """Partie 1 : Fusion des sources : ENAB, climat, NDVI (script autonome)."""
 
     import pandas as pd
     import numpy as np
@@ -42,7 +22,6 @@ def partie_1_fusion():
     FILE_ENAB_HARICOT = "ENAB_Kirimiro_Haricot.csv"
     FILE_ENAB_MAIS = "ENAB_Kirimiro_Maïs.csv"
     FILE_CLIMAT = "Climat_Kirimiro_Saisonnier.csv"
-    FILE_PEDOLOGIE = "Donnees_Pedologiques_Kirimiro.csv"
     FILE_NDVI = "NDVI_Kirimiro_Saisonnier.csv"  # Optionnel
 
     # Fichiers de sortie
@@ -89,17 +68,15 @@ def partie_1_fusion():
         enab_haricot, ok1 = charger_fichier(FILE_ENAB_HARICOT, INPUT_DIR)
         enab_mais, ok2 = charger_fichier(FILE_ENAB_MAIS, INPUT_DIR)
         climat, ok3 = charger_fichier(FILE_CLIMAT, INPUT_DIR)
-        pedologie, ok4 = charger_fichier(FILE_PEDOLOGIE, INPUT_DIR)
         ndvi, ok5 = charger_fichier(FILE_NDVI, INPUT_DIR)
 
-        if not (ok1 and ok2 and ok3 and ok4):
+        if not (ok1 and ok2 and ok3):
             log("❌ ERREUR: Fichiers essentiels manquants! Arrêt.", report)
             return report
 
         log(f"✓ ENAB Haricot: {len(enab_haricot)} lignes", report)
         log(f"✓ ENAB Maïs: {len(enab_mais)} lignes", report)
         log(f"✓ Climat: {len(climat)} lignes", report)
-        log(f"✓ Pédologie: {len(pedologie)} lignes", report)
         if ok5:
             log(f"✓ NDVI: {len(ndvi)} lignes (optionnel - TROUVÉ)", report)
         else:
@@ -145,47 +122,26 @@ def partie_1_fusion():
             log(f"❌ ERREUR Fusion 2: {e}", report)
             return report
 
-        # 4. FUSION 3 - Ajouter Pédologie
-        # ────────────────────────────────
-        log("\n[ÉTAPE 4] Fusion 3: Ajouter données pédologiques...", report)
-        try:
-            # Préparation: renommer Zone_Agro dans pédologie s'il a un autre nom
-            if 'AEZ_Zone_Agroecologique' in pedologie.columns:
-                pedologie = pedologie.rename(columns={'AEZ_Zone_Agroecologique': 'Zone_Agro'})
-
-            fusion3 = fusion2.merge(
-                pedologie,
-                on='Zone_Agro',
-                how='left'  # left join pour ne pas perdre de données
-            )
-            log(f"✓ Fusion 3 complète: {len(fusion3)} lignes", report)
-            missing_pedologie = fusion3[fusion3['pH_moyen'].isna()].shape[0] if 'pH_moyen' in fusion3.columns else 0
-            if missing_pedologie > 0:
-                log(f"⚠ {missing_pedologie} valeurs manquantes de pédologie", report)
-        except Exception as e:
-            log(f"❌ ERREUR Fusion 3: {e}", report)
-            return report
-
-        # 5. FUSION 4 - Ajouter NDVI (optionnel)
+        # 4. FUSION 3 - Ajouter NDVI (optionnel)
         # ──────────────────────────────────────
         if ok5:
-            log("\n[ÉTAPE 5] Fusion 4: Ajouter données NDVI...", report)
+            log("\n[ÉTAPE 4] Fusion 3: Ajouter données NDVI...", report)
             try:
-                table_maitresse = fusion3.merge(
+                table_maitresse = fusion2.merge(
                     ndvi,
                     on=['Année', 'Saison', 'Zone_Agro'],
                     how='left'  # left join car NDVI optionnel
                 )
-                log(f"✓ Fusion 4 complète: {len(table_maitresse)} lignes", report)
+                log(f"✓ Fusion 3 complète: {len(table_maitresse)} lignes", report)
                 missing_ndvi = table_maitresse[table_maitresse['NDVI_moyen'].isna()].shape[0] if 'NDVI_moyen' in table_maitresse.columns else 0
                 if missing_ndvi > 0:
                     log(f"⚠ {missing_ndvi} valeurs manquantes de NDVI", report)
             except Exception as e:
-                log(f"❌ ERREUR Fusion 4: {e}", report)
-                table_maitresse = fusion3
+                log(f"❌ ERREUR Fusion 3: {e}", report)
+                table_maitresse = fusion2
                 log("⚠ Continuation SANS NDVI", report)
         else:
-            table_maitresse = fusion3
+            table_maitresse = fusion2
 
         # 6. NETTOYAGE ET TRI
         # ──────────────────
@@ -281,15 +237,10 @@ def partie_1_fusion():
         print("  • Analyse SHAP pour explicabilité")
 
 
-# ============================================================================
-# PARTIE 2 : Contrôle de la base fusionnée base_v2.csv (notebook converti)
-# Fichier d'origine : 04_Fusion_Donnees/1_verification_base.py
-# ============================================================================
+# Partie 2 : Contrôle de la base fusionnée base_v2.csv (notebook converti) [04_Fusion_Donnees/1_verification_base.py]
 def partie_2_verification_base():
     """Partie 2 : Contrôle de la base fusionnée base_v2.csv (notebook converti)."""
     # Fichier généré à partir de final/memoire_github_v3/04_Fusion_Donnees/1_verification_base.ipynb (cellules de code et commentaires de cellules markdown).
-    #!/usr/bin/env python
-    # coding: utf-8
 
     # # Vérification de la base fusionnée
     # 
@@ -343,9 +294,7 @@ def partie_2_verification_base():
     print(d.loc[ecart > 1e-6, ["campagne","province","saison","culture","rdt_source","rdt_retenu","remplace"]].head(10).to_string())
 
 
-# ============================================================================
-# EXÉCUTION : parties dans l'ordre, à lancer depuis le dossier du fichier
-# ============================================================================
+# Exécution des parties, dans l'ordre
 PARTIES = [
     partie_1_fusion,
     partie_2_verification_base,
