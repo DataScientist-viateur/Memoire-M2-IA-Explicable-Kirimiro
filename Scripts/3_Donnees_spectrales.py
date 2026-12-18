@@ -1,13 +1,8 @@
 """Étape 03 : indicateurs spectraux (NDVI MODIS). Fichier unique."""
-# ============================================================================
-# PARTIE 1 : Indicateurs NDVI : ndvi_max et ndvi_integre (notebook converti)
-# Fichier d'origine : 03_Donnees_Spectrales/3_indicateurs_ndvi.py
-# ============================================================================
+# Partie 1 : Indicateurs NDVI : ndvi_max et ndvi_integre (notebook converti) [03_Donnees_Spectrales/3_indicateurs_ndvi.py]
 def partie_1_indicateurs_ndvi():
     """Partie 1 : Indicateurs NDVI : ndvi_max et ndvi_integre (notebook converti)."""
     # Fichier généré à partir de final/memoire_github_v3/03_Donnees_Spectrales/3_indicateurs_ndvi.ipynb (cellules de code et commentaires de cellules markdown).
-    #!/usr/bin/env python
-    # coding: utf-8
 
     # # Étape 03 — Indicateurs spectraux (NDVI) par province, saison et campagne
     # 
@@ -77,9 +72,7 @@ def partie_1_indicateurs_ndvi():
         print(f"{col:12s} identiques : {ok.sum()}/{len(m)}")
 
 
-# ============================================================================
-# EXÉCUTION : parties dans l'ordre, à lancer depuis le dossier du fichier
-# ============================================================================
+# Exécution des parties, dans l'ordre
 PARTIES = [
     partie_1_indicateurs_ndvi,
 ]
