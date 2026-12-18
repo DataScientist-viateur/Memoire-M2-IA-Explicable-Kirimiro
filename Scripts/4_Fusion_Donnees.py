@@ -1,5 +1,3 @@
-#!/usr/bin/env python3
-# -*- coding: utf-8 -*-
 """Étape 04 : fusion des données et contrôle de base_v2.csv. Fichier unique."""
 # Partie 1 : Fusion des sources : ENAB, climat, NDVI (script autonome) [04_Fusion_Donnees/SCRIPT_FUSION_Donnees_Python.py]
 def partie_1_fusion():
