@@ -1,25 +1,7 @@
-"""Étape 01 : extraction des données agricoles (ENAB, Kirimiro). Fichier unique, une partie par script d'origine."""
-# ============================================================================
-# PARTIE 1 : Extraction des rendements ENAB depuis les PDF (script autonome)
-# Fichier d'origine : 01_Donnees_Agricoles/EXTRACTION_ENAB_Complete.py
-# ============================================================================
+Étape 01 : extraction des données agricoles (ENAB, Kirimiro). Fichier unique, une partie par script d'origine."""
+# Partie 1 : Extraction des rendements ENAB depuis les PDF (script autonome) [01_Donnees_Agricoles/EXTRACTION_ENAB_Complete.py]
 def partie_1_extraction_enab():
     """Partie 1 : Extraction des rendements ENAB depuis les PDF (script autonome)."""
-    """
-    EXTRACTION COMPLÈTE DES DONNÉES ENAB (2011-2021)
-    Viateur ITANGIVYIZA - Master 2 SAID
-
-    Ce script extrait les rendements du haricot et du maïs pour le Kirimiro
-    depuis tous les PDFs ENAB disponibles.
-
-    USAGE:
-      python EXTRACTION_ENAB_Complete.py
-
-    OUTPUT:
-      - ENAB_Kirimiro_Haricot.csv (haricot par année, saison, zone)
-      - ENAB_Kirimiro_Maïs.csv (maïs par année, saison, zone)
-      - Rapport_Extraction_ENAB.txt (logs détaillés)
-    """
 
     import pandas as pd
     import pdfplumber
@@ -325,15 +307,10 @@ def partie_1_extraction_enab():
     """)
 
 
-# ============================================================================
-# PARTIE 2 : Extraction des rapports ENAB (notebook converti)
-# Fichier d'origine : 01_Donnees_Agricoles/1_extraction_rapports_ENAB.py
-# ============================================================================
+# Partie 2 : Extraction des rapports ENAB (notebook converti) [01_Donnees_Agricoles/1_extraction_rapports_ENAB.py]
 def partie_2_extraction_rapports():
     """Partie 2 : Extraction des rapports ENAB (notebook converti)."""
     # Fichier généré à partir de final/memoire_github_v3/01_Donnees_Agricoles/1_extraction_rapports_ENAB.ipynb (cellules de code et commentaires de cellules markdown).
-    #!/usr/bin/env python
-    # coding: utf-8
 
     # # Étape 01 — Extraction des superficies et productions (ENAB 2011-2019)
     # 
@@ -589,9 +566,7 @@ def partie_2_extraction_rapports():
     print("lignes de la base absentes de l'extraction:", len(base) - len(cmp_))
 
 
-# ============================================================================
-# EXÉCUTION : parties dans l'ordre, à lancer depuis le dossier du fichier
-# ============================================================================
+# Exécution des parties, dans l'ordre
 PARTIES = [
     partie_1_extraction_enab,
     partie_2_extraction_rapports,
